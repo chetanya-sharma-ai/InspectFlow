@@ -98,6 +98,16 @@ def test_pixel_auroc_alignment_and_edge_cases() -> None:
     # All-normal masks -> undefined (None)
     assert compute_pixel_auroc([mask_normal], [amap_normal]) is None
 
+    # Exact agreement with compute_roc_auc including ties and majority-positive branch
+    rng = np.random.default_rng(123)
+    m_rand_sparse = (rng.random((12, 10)) < 0.2).astype(np.uint8) * 255
+    m_rand_dense = (rng.random((12, 10)) < 0.8).astype(np.uint8)
+    s_rand = np.round(rng.normal(size=(12, 10)), 1).astype(np.float32)  # force ties
+    for m_case in (m_rand_sparse, m_rand_dense):
+        expected = compute_roc_auc((m_case > 0).astype(np.int8).ravel(), s_rand.ravel())
+        actual = compute_pixel_auroc([m_case], [s_rand])
+        assert actual == pytest.approx(expected, abs=1e-9)
+
     # Misaligned shape must raise
     with pytest.raises(ValueError, match="Spatial alignment mismatch"):
         compute_pixel_auroc([np.zeros((2, 3), dtype=np.uint8)], [amap_normal])

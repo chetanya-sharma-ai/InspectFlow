@@ -45,8 +45,17 @@
   - Implemented `ml/evaluation.py` (pure-NumPy tie-safe image AUROC, average precision, precision/recall/F1, FPR, aligned pixel-level AUROC, missing-class `None` handling, schema v1 `evaluation.json` + `predictions.json` persistence under gitignored `artifacts/evaluations/`)
   - Added synthetic tests (`tests/test_baseline.py`, `tests/test_evaluation.py`) — `pytest -v`: **47 passed in 6.10s**
   - Existing ResNet-18 detector and calibrated threshold unchanged; official `test/` images not processed yet
-- [ ] **M2D-2 — Final Evaluation on Official Test Split**
-  - Run mean-image baseline and frozen ResNet-18 detector once on official `test/` split and save artifacts under `artifacts/evaluations/`
+- [x] **M2D-2 — Final Evaluation on Official Test Split**
+  - Frozen single-pass evaluation on official MVTec AD `bottle` `test/` split (`83` images: `20` `good`, `20` `broken_large`, `22` `broken_small`, `21` `contamination`; aligned `900×900` masks; zero tuning on test results)
+  - Updated `ml/evaluation.py` `compute_pixel_auroc` to exact streaming Mann-Whitney U (`float32` minority class) for low-RAM full-resolution evaluation
+  - Mean-image baseline (`fit=167`, `cal=42`, `template_sha256=871279c3...`, `threshold=0.652510` @ `q=0.99` `linear`, eval `17.03s`):
+    - Image AUROC **`0.8619`**, AP **`0.9600`**, Pixel AUROC **`0.8417`**
+    - Precision **`1.0000`**, Recall **`0.6190`**, F1 **`0.7647`**, FPR **`0.0000`** (`TP=39, FP=0, TN=20, FN=24`)
+  - Frozen ResNet-18 patch NN (`fit=167`, `cal=42`, `bank_sha256=2befeab0...`, `shape=(13093, 384)`, `threshold=1.595413` @ `q=0.99` `linear`, eval `204.87s`):
+    - Image AUROC **`1.0000`**, AP **`1.0000`**, Pixel AUROC **`0.9822`**
+    - Precision **`1.0000`**, Recall **`1.0000`**, F1 **`1.0000`**, FPR **`0.0000`** (`TP=63, FP=0, TN=20, FN=0`)
+  - Artifacts saved under gitignored `artifacts/baselines/bottle/` and `artifacts/evaluations/{bottle_baseline,bottle_resnet18}/`
+  - Full test suite verified after streaming pixel AUROC change (47 passed)
 - [ ] **M3 — FastAPI Backend & PostgreSQL**
 - [ ] **M4 — React + TypeScript Inspection Workbench**
 - [ ] **M5 — History, Runs & Threshold Tuning UI**

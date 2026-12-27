@@ -148,9 +148,12 @@ def compute_pixel_auroc(
     masks: Sequence[np.ndarray],
     anomaly_maps: Sequence[np.ndarray],
 ) -> float | None:
-    """Compute exact pixel-level AUROC across aligned 2D masks and anomaly maps.
+    """Compute exact tie-safe pixel-level AUROC across aligned 2D masks and anomaly maps.
 
     Non-zero mask pixels are treated as anomalous (``1``), zero pixels as normal (``0``).
+    Uses exact streaming Mann-Whitney U (storing only the minority class sorted in
+    ``float32`` and streaming the majority class per image) so full-resolution evaluation
+    stays memory-bounded while remaining mathematically identical to trapezoidal ROC AUC.
     Returns ``None`` if all pixels share a single class.
     """
     if not masks or not anomaly_maps:
@@ -160,8 +163,8 @@ def compute_pixel_auroc(
             f"Length mismatch: got {len(masks)} masks and {len(anomaly_maps)} anomaly_maps."
         )
 
-    flat_masks: list[np.ndarray] = []
-    flat_scores: list[np.ndarray] = []
+    n_pos = 0
+    n_neg = 0
     for idx, (mask, amap) in enumerate(zip(masks, anomaly_maps)):
         if mask.ndim != 2 or amap.ndim != 2:
             raise ValueError(
@@ -178,12 +181,49 @@ def compute_pixel_auroc(
         if np.any(mask < 0):
             raise ValueError(f"mask at entry {idx} contains negative values.")
 
-        flat_masks.append((mask > 0).astype(np.int8).ravel())
-        flat_scores.append(np.asarray(amap, dtype=np.float32).ravel())
+        pos_count = int(np.count_nonzero(mask > 0))
+        n_pos += pos_count
+        n_neg += int(mask.size) - pos_count
 
-    all_masks = np.concatenate(flat_masks)
-    all_scores = np.concatenate(flat_scores)
-    return compute_roc_auc(all_masks, all_scores)
+    if n_pos == 0 or n_neg == 0:
+        return None
+
+    # Store the smaller class sorted in memory; stream the larger class image by image.
+    store_positive = n_pos <= n_neg
+    minority_chunks: list[np.ndarray] = []
+    for mask, amap in zip(masks, anomaly_maps):
+        scores_flat = np.asarray(amap, dtype=np.float32).ravel()
+        pos_mask = (mask > 0).ravel()
+        selected = scores_flat[pos_mask] if store_positive else scores_flat[~pos_mask]
+        if selected.size:
+            minority_chunks.append(selected)
+
+    minority_sorted = np.concatenate(minority_chunks)
+    minority_sorted.sort()
+    del minority_chunks
+    n_min = int(minority_sorted.size)
+
+    # Accumulate 2 * U in Python int (arbitrary precision, zero float cancellation).
+    twice_u = 0
+    for mask, amap in zip(masks, anomaly_maps):
+        scores_flat = np.asarray(amap, dtype=np.float32).ravel()
+        pos_mask = (mask > 0).ravel()
+        streamed = scores_flat[~pos_mask] if store_positive else scores_flat[pos_mask]
+        if streamed.size == 0:
+            continue
+        left = np.searchsorted(minority_sorted, streamed, side="left")
+        right = np.searchsorted(minority_sorted, streamed, side="right")
+        if store_positive:
+            # P(pos > neg) + 0.5 * P(pos == neg)
+            twice_u += 2 * int(np.sum(n_min - right, dtype=np.int64))
+            twice_u += int(np.sum(right - left, dtype=np.int64))
+        else:
+            # P(pos > neg) + 0.5 * P(pos == neg) where minority=neg, streamed=pos
+            twice_u += 2 * int(np.sum(left, dtype=np.int64))
+            twice_u += int(np.sum(right - left, dtype=np.int64))
+
+    auc = float(twice_u) / float(2 * n_pos * n_neg)
+    return max(0.0, min(1.0, auc))
 
 
 def evaluate_predictions(
