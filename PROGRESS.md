@@ -71,8 +71,25 @@
   - **Test database note:** PostgreSQL is not installed locally (no `psql`, service, Docker, or `DATABASE_URL`), so migrations and persistence were tested against temporary **SQLite** databases only
   - `pytest -v`: **54 passed in 6.74s** (4 benign deprecation warnings)
   - Frozen models, calibrated thresholds, and official `test/` evaluation untouched; React and deployment deferred to M4+
-- [ ] **M4 — React + TypeScript Inspection Workbench**
-- [ ] **M5 — History, Runs & Threshold Tuning UI**
+- [x] **M4A — React + TypeScript Inspection Workbench (Vite)**
+  - Scaffolded `frontend/` (React 19, TypeScript 5.7, Vite 6, Vitest + Testing Library + jsdom)
+  - Added typed API client (`frontend/src/api/{types,client}.ts`) for `GET /health`, `GET /models`, and multipart `POST /inspections`
+  - Built responsive `InspectPage` (`frontend/src/pages/InspectPage.tsx`, `frontend/src/index.css`) with category selector from `GET /models`, image upload/preview, score/threshold/flag decision readout, aligned original + PNG heatmap overlay, adjustable opacity slider, and loading/error states
+  - Configured Vite dev proxy (`/api` → `http://127.0.0.1:8000`, override via `VITE_API_PROXY_TARGET`)
+  - Documented Windows PowerShell run/test/build commands (using `npm.cmd`) in `README.md`
+  - Frontend tests & build verified (`npm.cmd run test`: 7 passed; `vite/client` type ref added in `src/vite-env.d.ts` during M4B so `tsc --noEmit && vite build` passes cleanly)
+  - ML models, thresholds, and official `test/` evaluation untouched
+- [x] **M4B — Inspection History & Detail View (Frontend)**
+  - Extended typed API client (`frontend/src/api/{types,client}.ts`) with `fetchInspections` (`GET /inspections` with `limit`, `offset`, optional `category`) and `fetchInspectionById` (`GET /inspections/{id}`)
+  - Added shared formatting helpers (`frontend/src/utils/format.ts`) reused by `InspectPage` and `HistoryPage`
+  - Built `HistoryPage` (`frontend/src/pages/HistoryPage.tsx`) with responsive table (`@container` stacked cards on narrow screens, sticky headers), timestamp/category/score/threshold/flagged status/model version columns, refresh button, pagination (`limit=10`), side detail panel calling `GET /inspections/{id}`, and loading/empty/error states
+  - Added accessible `<nav aria-label="Primary">` switching between Inspect and History in `frontend/src/App.tsx` with `aria-current="page"` and hash sync (`#inspect` / `#history`)
+  - Reused existing styles/tokens in `frontend/src/index.css`; fixed `ImportMeta.env` typing via `frontend/src/vite-env.d.ts`
+  - Added focused tests (`client.test.ts` extended, `HistoryPage.test.tsx`, `App.test.tsx`)
+  - `npm.cmd run test`: **4 files, 14 passed in 2.77s**
+  - `npm.cmd run build` (`tsc --noEmit && vite build`): **passed in 603ms** (`dist/assets/index-*.js` 240.19 kB, CSS 12.24 kB)
+  - Frozen ML models, thresholds, backend API, and official `test/` evaluation untouched
+- [ ] **M5 — Runs & Threshold Tuning UI**
 - [ ] **M6 — Smoke Tests, Polish & Final Documentation**
 
 ## Approved Technical Decisions

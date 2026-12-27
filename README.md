@@ -68,6 +68,34 @@ Tests use synthetic generated PNG fixtures under temporary directories and do no
 pytest
 ```
 
+## Run the Inspection Workbench (Windows PowerShell)
+
+1. Start the FastAPI inference backend (from the repo root, with `.venv` active):
+
+```powershell
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+*(Optional: set `DATABASE_URL` in your environment using `.env.example` to persist inspections.)*
+
+2. In a second PowerShell terminal, install frontend dependencies (first time only) and start the Vite dev server (proxies `/api/*` to `http://127.0.0.1:8000`):
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+*(Use `npm.cmd` on Windows if PowerShell execution policy blocks `npm.ps1`.)*
+
+3. Open `http://localhost:5173`. Run frontend tests or production build with:
+
+```powershell
+cd frontend
+npm.cmd run test
+npm.cmd run build
+```
+
 ## OneDrive Note
 
 This workspace lives under `OneDrive`. Keep `.venv/`, `data/`, and `artifacts/` excluded from Git (already configured in `.gitignore`), and consider storing large datasets outside synced folders if sync slows down disk I/O (you can pass any external path via `--dataset-root`).
