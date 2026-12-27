@@ -78,6 +78,33 @@ uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 
 *(Optional: set `DATABASE_URL` in your environment using `.env.example` to persist inspections.)*
 
+### Local PostgreSQL with Docker Compose
+
+1. Copy `.env.example` to `.env` (gitignored) and set local-only values for `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, and `DATABASE_URL`. Never commit real credentials.
+
+2. Start PostgreSQL (bound to `127.0.0.1` only) and verify it is healthy:
+
+```powershell
+docker compose up -d postgres
+docker compose ps
+```
+
+3. Apply Alembic migrations against your database:
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://<user>:<password>@127.0.0.1:5432/<db>"
+alembic upgrade head
+```
+
+4. *(Optional)* Run the opt-in PostgreSQL integration test against a **dedicated empty test database** (it runs `downgrade base` and `upgrade head`, so never point it at an existing database):
+
+```powershell
+$env:TEST_POSTGRES_URL = "postgresql+psycopg://<user>:<password>@127.0.0.1:5432/inspectflow_test"
+pytest tests/test_postgres_integration.py -v
+```
+
+If Docker is not yet installed on Windows, install Docker Desktop (e.g. `winget install Docker.DockerDesktop`) or native PostgreSQL 16 (`winget install PostgreSQL.PostgreSQL.16`), restart your shell, and re-run the commands above.
+
 2. In a second PowerShell terminal, install frontend dependencies (first time only) and start the Vite dev server (proxies `/api/*` to `http://127.0.0.1:8000`):
 
 ```powershell

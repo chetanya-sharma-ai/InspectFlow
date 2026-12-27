@@ -89,7 +89,17 @@
   - `npm.cmd run test`: **4 files, 14 passed in 2.77s**
   - `npm.cmd run build` (`tsc --noEmit && vite build`): **passed in 603ms** (`dist/assets/index-*.js` 240.19 kB, CSS 12.24 kB)
   - Frozen ML models, thresholds, backend API, and official `test/` evaluation untouched
-- [ ] **M5 — Runs & Threshold Tuning UI**
+- [ ] **M5A — Docker Compose & PostgreSQL Verification (Config Complete; Live PG Blocked)**
+  - **Environment check:** `docker`, `psql`, `pg_isready`, `postgres`, and PostgreSQL/Docker Windows services are **not installed** locally (`C:\Program Files\Docker` and `C:\Program Files\PostgreSQL` absent; port `5432` not listening)
+  - Added `docker-compose.yml` (`postgres:16-alpine`, env-driven `POSTGRES_*` placeholders, loopback `127.0.0.1` binding, named volume, `pg_isready` healthcheck; no real credentials)
+  - Updated `.env.example` with `POSTGRES_*` and `TEST_POSTGRES_URL` placeholders and documented Windows setup/migration/test commands in `README.md`
+  - Added opt-in `tests/test_postgres_integration.py` (skipped unless `TEST_POSTGRES_URL` is set) covering Alembic `downgrade base`/`upgrade head`, persistence, retrieval, pagination, and `model_runs` reuse against a dedicated PostgreSQL test database
+  - Existing SQLite tests remain intact and passing
+  - **Live PostgreSQL status:** **NOT verified** (blocked by missing local Docker / PostgreSQL)
+  - `.\.venv\Scripts\pytest.exe -v`: **54 passed, 1 skipped, 4 warnings in 12.54s**
+  - `frontend` `npm.cmd run test`: **4 files, 14 passed in 3.62s**; `npm.cmd run build`: **passed in 596ms**
+  - Frozen ML models, calibrated thresholds, and official `test/` evaluation untouched
+- [ ] **M5B — Runs & Threshold Tuning UI**
 - [ ] **M6 — Smoke Tests, Polish & Final Documentation**
 
 ## Approved Technical Decisions
