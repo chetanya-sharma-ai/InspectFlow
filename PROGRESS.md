@@ -125,6 +125,10 @@
 - [x] **M9 — Final Internship Portfolio Materials**
   - Finalized ATS-friendly resume-ready project entry (4 verified bullets), AI/ML undergraduate LinkedIn announcement draft, GitHub repository description, and 15 relevant topics in `PORTFOLIO.md`
   - All cited metrics restricted to verified single-category MVTec AD `bottle` results and test counts; no code, ML artifacts, thresholds, or DB records changed; nothing published or pushed
+- [x] **M10 — Interview Defense Guide**
+  - Created `INTERVIEW_PREP.md` grounded in the actual codebase (`ml/`, `backend/`, `frontend/`, `tests/`, `alembic/`, `docker-compose.yml`) and measured results
+  - Includes 30 technical Q&As across all 10 requested areas (each with source references and follow-up questions), 5 deep-understanding implementation questions, a 2-minute spoken project explanation, and a 7-day practice schedule
+  - No application code, ML artifacts, thresholds, or DB records modified; nothing published, committed, or pushed
 
 ## Approved Technical Decisions
 
