@@ -31,6 +31,38 @@ flowchart LR
     end
 ```
 
+## Screenshots
+
+### Inspection and heatmap
+
+![InspectFlow flagged inspection with a synthetic input](docs/screenshots/03_inspect_flagged.png)
+
+The flagged input is a synthetic drawing used to demonstrate live scoring and heatmaps. It is outside the MVTec benchmark and does not establish defect localization accuracy.
+
+<details>
+<summary>Normal inspection</summary>
+
+![Normal bottle inspection](docs/screenshots/02_inspect_normal.png)
+
+This example uses MVTec AD bottle training imagery. The score is below the calibrated threshold. Training imagery is shown for workflow illustration, not independent evaluation.
+
+</details>
+
+### Inspection history
+
+![Inspection history with details](docs/screenshots/04_history_detail.png)
+
+History stores inspection metadata, including scores, decisions and model versions.
+
+<details>
+<summary>Detailed system architecture</summary>
+
+![InspectFlow architecture](docs/screenshots/01_architecture.png)
+
+</details>
+
+**Image attribution:** The normal inspection screenshot includes imagery from [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) by MVTec Software GmbH, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The screenshot adds a model heatmap overlay and dashboard context. The MVTec-derived imagery is shared for non-commercial demonstration under the same license.
+
 ## ML Pipeline & Evaluation Methodology
 
 1. **Strict Split Discipline (`ml/dataset.py`, `ml/manifest.py`):**
