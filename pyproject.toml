@@ -20,12 +20,18 @@ ml = [
     "scikit-learn>=1.4",
     "scipy>=1.12",
 ]
+api = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+]
 dev = [
     "pytest>=8.0",
+    "httpx>=0.27",
 ]
 
 [tool.setuptools.packages.find]
-include = ["ml*"]
+include = ["ml*", "backend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

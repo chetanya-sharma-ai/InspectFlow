@@ -56,7 +56,14 @@
     - Precision **`1.0000`**, Recall **`1.0000`**, F1 **`1.0000`**, FPR **`0.0000`** (`TP=63, FP=0, TN=20, FN=0`)
   - Artifacts saved under gitignored `artifacts/baselines/bottle/` and `artifacts/evaluations/{bottle_baseline,bottle_resnet18}/`
   - Full test suite verified after streaming pixel AUROC change (47 passed)
-- [ ] **M3 — FastAPI Backend & PostgreSQL**
+- [x] **M3A — Minimal FastAPI Inference Backend**
+  - Added `backend/` package (`config.py`, `heatmap.py`, `registry.py`, `schemas.py`, `main.py`) and installed `fastapi`, `uvicorn`, `python-multipart`, `httpx` (`pyproject.toml` updated with `api` extra and `backend*` package discovery)
+  - Endpoints: `GET /health`, `GET /models`, `POST /inspections` (multipart `category` + `image`)
+  - Thread-safe load-once `ModelRegistry` reusing `AnomalyScorer.from_bank_dir` and `load_threshold_metadata` (validates bank/threshold compatibility); returns `score`, `threshold`, `flagged`, `comparison_rule`, `model_version`, and base64-encoded PNG heatmap
+  - Explicit HTTP errors for unsupported categories (`404`), blank/empty/invalid images (`400`), oversized uploads (`413`), and missing/invalid artifacts (`503`)
+  - Focused mock-scorer API tests (`tests/test_api.py`) — `pytest -v`: **51 passed in 5.08s** (1 benign Starlette `httpx`/`httpx2` deprecation warning)
+  - Frozen models, calibrated thresholds, and official `test/` evaluation untouched; PostgreSQL and React deferred to M3B/M4
+- [ ] **M3B — PostgreSQL Persistence & Inspection History API**
 - [ ] **M4 — React + TypeScript Inspection Workbench**
 - [ ] **M5 — History, Runs & Threshold Tuning UI**
 - [ ] **M6 — Smoke Tests, Polish & Final Documentation**
