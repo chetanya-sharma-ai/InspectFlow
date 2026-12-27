@@ -119,6 +119,12 @@
   - Fixed `README.md` (and aligned `PORTFOLIO.md`) to clarify that `4 MiB` is the pairwise distance chunk buffer (not total process peak RAM), distinguish total offline evaluation elapsed time from isolated inference latency, and match the CPU-only PyTorch local install command
   - Verification results: `.\.venv\Scripts\pytest.exe -v` (**67 passed, 1 skipped, 4 warnings in 20.48s**; `TEST_POSTGRES_URL` unset so live PG test skipped without touching app DB), frontend `npm.cmd run test` (**4 files, 14 passed in 6.85s**), `npm.cmd run build` (**passed in 1.64s**)
   - Frozen ML models, thresholds, benchmark results, and existing DB records untouched; official `test/` evaluation not rerun
+- [x] **M8 — Final Portfolio Demonstration Kit**
+  - Expanded `PORTFOLIO.md` with a 90-second recording script (exact screen actions + narration), 4-screenshot checklist with capture instructions (architecture diagram, normal inspection, flagged inspection with heatmap, history detail panel), MVTec AD CC BY-NC-SA 4.0 licensing/attribution guidance, and local Docker Compose demo reproduction steps (including post-M7 rebuild/versioning note)
+  - Preserved resume bullets and LinkedIn announcement draft; no screenshots invented, nothing published, and no application code, ML artifacts, or official `test/` evaluation changed
+- [x] **M9 — Final Internship Portfolio Materials**
+  - Finalized ATS-friendly resume-ready project entry (4 verified bullets), AI/ML undergraduate LinkedIn announcement draft, GitHub repository description, and 15 relevant topics in `PORTFOLIO.md`
+  - All cited metrics restricted to verified single-category MVTec AD `bottle` results and test counts; no code, ML artifacts, thresholds, or DB records changed; nothing published or pushed
 
 ## Approved Technical Decisions
 
