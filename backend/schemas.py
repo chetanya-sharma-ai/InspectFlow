@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -9,6 +11,7 @@ class HealthResponse(BaseModel):
     status: str
     supported_categories: list[str]
     loaded_categories: list[str]
+    database_configured: bool = False
 
 
 class ModelInfo(BaseModel):
@@ -30,6 +33,8 @@ class ModelsResponse(BaseModel):
 
 
 class InspectionResponse(BaseModel):
+    inspection_id: int | None = None
+    created_at: datetime | None = None
     category: str
     score: float
     threshold: float
@@ -42,3 +47,24 @@ class InspectionResponse(BaseModel):
     heatmap_png_base64: str
     heatmap_norm_min: float
     heatmap_norm_max: float
+
+
+class InspectionRecordResponse(BaseModel):
+    id: int
+    model_run_id: int
+    model_version: str
+    category: str
+    score: float
+    threshold: float
+    flagged: bool
+    comparison_rule: str
+    image_size: list[int]
+    patch_grid: list[int]
+    created_at: datetime
+
+
+class InspectionListResponse(BaseModel):
+    items: list[InspectionRecordResponse]
+    total: int
+    limit: int
+    offset: int

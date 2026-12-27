@@ -19,6 +19,7 @@ class BackendSettings:
     device: str = "cpu"
     max_upload_bytes: int = DEFAULT_MAX_UPLOAD_BYTES
     preload_models: bool = True
+    database_url: str | None = None
 
     def bank_dir(self, category: str) -> Path:
         return self.artifacts_root / "memory_banks" / category
@@ -40,10 +41,13 @@ class BackendSettings:
             "false",
             "no",
         )
+        raw_db_url = os.getenv("DATABASE_URL")
+        database_url = raw_db_url.strip() if raw_db_url and raw_db_url.strip() else None
         return cls(
             artifacts_root=Path(raw_root),
             supported_categories=categories,
             device=device,
             max_upload_bytes=max_bytes,
             preload_models=preload,
+            database_url=database_url,
         )

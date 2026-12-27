@@ -63,7 +63,14 @@
   - Explicit HTTP errors for unsupported categories (`404`), blank/empty/invalid images (`400`), oversized uploads (`413`), and missing/invalid artifacts (`503`)
   - Focused mock-scorer API tests (`tests/test_api.py`) — `pytest -v`: **51 passed in 5.08s** (1 benign Starlette `httpx`/`httpx2` deprecation warning)
   - Frozen models, calibrated thresholds, and official `test/` evaluation untouched; PostgreSQL and React deferred to M3B/M4
-- [ ] **M3B — PostgreSQL Persistence & Inspection History API**
+- [x] **M3B — PostgreSQL Persistence & Inspection History API**
+  - Added SQLAlchemy 2.x + Alembic + `psycopg[binary]` v3 (`pyproject.toml` updated, `.env.example` added)
+  - Schema (`backend/db.py`, `alembic/versions/0001_initial_schema.py`): `model_runs` (unique on `model_version`, `category`) and `inspections` (`model_run_id`, `model_version`, `category`, `score`, `threshold`, `flagged`, `comparison_rule`, `image_height`, `image_width`, `patch_grid_h`, `patch_grid_w`, `created_at` UTC); raw images and heatmaps are excluded from the database
+  - Updated `backend/config.py`, `backend/schemas.py`, and `backend/main.py`: persists successful `POST /inspections` results when `DATABASE_URL` is configured, added `GET /inspections` (paginated, newest-first, optional `category` filter) and `GET /inspections/{id}` (`404` missing, `503` unconfigured DB)
+  - Added `tests/test_db_api.py` covering Alembic `upgrade head`/`downgrade base`, no-blob schema check, persistence/retrieval, `model_runs` reuse, pagination, missing records, and unconfigured-DB `503`
+  - **Test database note:** PostgreSQL is not installed locally (no `psql`, service, Docker, or `DATABASE_URL`), so migrations and persistence were tested against temporary **SQLite** databases only
+  - `pytest -v`: **54 passed in 6.74s** (4 benign deprecation warnings)
+  - Frozen models, calibrated thresholds, and official `test/` evaluation untouched; React and deployment deferred to M4+
 - [ ] **M4 — React + TypeScript Inspection Workbench**
 - [ ] **M5 — History, Runs & Threshold Tuning UI**
 - [ ] **M6 — Smoke Tests, Polish & Final Documentation**

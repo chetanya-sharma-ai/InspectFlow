@@ -94,6 +94,7 @@ def test_health_models_and_inspections_with_mock_scorer() -> None:
             "status": "ok",
             "supported_categories": ["bottle"],
             "loaded_categories": ["bottle"],
+            "database_configured": False,
         }
 
         models = client.get("/models")
