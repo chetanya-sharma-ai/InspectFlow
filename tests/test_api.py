@@ -106,7 +106,9 @@ def test_health_models_and_inspections_with_mock_scorer() -> None:
         assert items[0]["loaded"] is True
         assert items[0]["threshold"] == 1.5
         assert items[0]["comparison_rule"] == "score_gt_threshold"
-        assert items[0]["model_version"] == "resnet18-2befeab0e335-thr-v1"
+        assert items[0]["model_version"].startswith("resnet18-2befeab0e335-cfg")
+        assert items[0]["model_version"].endswith("-v1")
+        expected_version = items[0]["model_version"]
         assert items[0]["backbone_weights"] == "IMAGENET1K_V1"
 
         # 1) Score strictly above threshold -> flagged=True + valid PNG heatmap
@@ -122,7 +124,7 @@ def test_health_models_and_inspections_with_mock_scorer() -> None:
         assert body["threshold"] == 1.5
         assert body["flagged"] is True
         assert body["comparison_rule"] == "score_gt_threshold"
-        assert body["model_version"] == "resnet18-2befeab0e335-thr-v1"
+        assert body["model_version"] == expected_version
         assert body["image_size"] == [16, 24]
         assert body["patch_grid"] == [2, 2]
         assert body["heatmap_media_type"] == "image/png"

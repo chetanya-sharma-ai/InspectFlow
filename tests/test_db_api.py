@@ -190,7 +190,9 @@ def test_persistence_retrieval_pagination_and_missing_records(
                 all_insps = list(session.execute(select(Inspection)).scalars())
                 assert len(runs) == 1
                 assert runs[0].category == "bottle"
-                assert runs[0].model_version == "resnet18-2befeab0e335-thr-v1"
+                assert runs[0].model_version.startswith("resnet18-2befeab0e335-cfg")
+                assert runs[0].model_version.endswith("-v1")
+                assert all(i.model_version == runs[0].model_version for i in all_insps)
                 assert len(all_insps) == 4
 
             # Pagination: newest-first ordering

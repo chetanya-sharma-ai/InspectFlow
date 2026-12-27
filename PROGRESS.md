@@ -106,7 +106,19 @@
   - Ran `docker compose exec -T backend alembic upgrade head` → `0001_initial_schema (head)`
   - End-to-end smoke test through `http://127.0.0.1:5173` passed: `/` `200`, `/api/health` `ok` (`bottle` loaded, `database_configured=true`), `/api/models` `ready`, `POST /api/inspections` using normal `fit` image `bottle/train/good/000.png` (`score=1.2021`, `threshold=1.5954`, `flagged=false`, `900×900` PNG heatmap, `inspection_id=1`), `GET /api/inspections` (`total=1`), and `GET /api/inspections/1` matched
   - Verified `/app/data` absent in backend container and both artifact mounts are read-only; frozen models, thresholds, and official `test/` evaluation untouched
-- [ ] **M6 — Smoke Tests, Polish & Final Documentation**
+- [x] **M6 — Smoke Tests, Polish & Final Documentation**
+  - Rewrote `README.md` with problem & solution, Mermaid architecture diagram, ML pipeline & evaluation methodology, actual MVTec AD `bottle` benchmark results & honest limitations, API endpoint reference, dataset licensing (CC BY-NC-SA 4.0) & read-only artifact setup, Docker Compose usage, and verified test counts
+  - Created `PORTFOLIO.md` with a 90-second demo video storyboard, permitted-image screenshot guide, 4 truthful quantified resume bullets, and a LinkedIn launch post draft
+  - Verified all cited metrics directly against `artifacts/evaluations/{bottle_baseline,bottle_resnet18}/evaluation.json`
+  - Application code, frozen ML models, calibrated thresholds, and official `test/` evaluation untouched
+- [x] **M7 — Final Technical Correctness Review**
+  - Fixed `build_model_version` collision risk in `backend/registry.py`: now computes a canonical SHA-256 config fingerprint (`<backbone>-<bank_sha12>-cfg<cfg_sha12>-v<schema>`) covering full `bank_sha256`, backbone metadata, semantic `scoring_config`, `comparison_rule`, `quantile`, `quantile_method`, sorted `calibration.sample_ids`, and exact `threshold` (excludes execution-only chunk tiling knobs `query_chunk_size`/`bank_chunk_size`)
+  - Added conflict detection guard in `backend/db.py` (`get_or_create_model_run`) raising `ValueError` if an existing `(model_version, category)` row disagrees on `threshold`, `comparison_rule`, `bank_sha256`, `backbone_name`, or `backbone_weights`
+  - Preserved existing DB history untouched (no migration needed; `model_version` stays `String(128)`); existing bottle artifacts compute `resnet18-2befeab0e335-cfg4730cc397da6-v1` (len `40`) read-only without modification
+  - Added `tests/test_model_version.py` (13 tests) and updated `tests/test_api.py` and `tests/test_db_api.py` assertions
+  - Fixed `README.md` (and aligned `PORTFOLIO.md`) to clarify that `4 MiB` is the pairwise distance chunk buffer (not total process peak RAM), distinguish total offline evaluation elapsed time from isolated inference latency, and match the CPU-only PyTorch local install command
+  - Verification results: `.\.venv\Scripts\pytest.exe -v` (**67 passed, 1 skipped, 4 warnings in 20.48s**; `TEST_POSTGRES_URL` unset so live PG test skipped without touching app DB), frontend `npm.cmd run test` (**4 files, 14 passed in 6.85s**), `npm.cmd run build` (**passed in 1.64s**)
+  - Frozen ML models, thresholds, benchmark results, and existing DB records untouched; official `test/` evaluation not rerun
 
 ## Approved Technical Decisions
 

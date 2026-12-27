@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from collections.abc import Callable
@@ -45,12 +46,60 @@ class LoadedModel:
         raise ValueError(f"Unsupported comparison_rule: {self.comparison_rule!r}.")
 
 
+def _canonical_json_sha256(payload: dict[str, Any]) -> str:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _normalize_number(value: Any) -> Any:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return float(value)
+    return value
+
+
 def build_model_version(bank_metadata: dict[str, Any], threshold_metadata: dict[str, Any]) -> str:
-    """Construct a deterministic identifier from backbone name, bank checksum, and schema."""
-    backbone_name = str(bank_metadata.get("backbone", {}).get("name", "unknown"))
-    sha_prefix = str(bank_metadata.get("bank_sha256", ""))[:12] or "nosha"
+    """Construct a deterministic version ID covering bank, scoring config, and threshold.
+
+    Includes a canonical SHA-256 fingerprint of the full bank checksum, backbone metadata,
+    semantic scoring configuration, comparison rule, calibration quantile/method/split IDs,
+    and exact threshold value so distinct calibrated thresholds or scoring configs never
+    share a ``model_version``. Execution-only tiling knobs (``query_chunk_size``,
+    ``bank_chunk_size``) are excluded because exact Euclidean distances are invariant to them.
+
+    Format: ``<backbone>-<bank_sha12>-cfg<config_sha12>-v<threshold_schema_version>``
+    """
+    backbone_meta = bank_metadata.get("backbone", {})
+    backbone_name = str(backbone_meta.get("name", "unknown"))
+    full_bank_sha = str(bank_metadata.get("bank_sha256") or "")
+    sha_prefix = full_bank_sha[:12] or "nosha"
     thr_ver = threshold_metadata.get("threshold_schema_version", 1)
-    return f"{backbone_name}-{sha_prefix}-thr-v{thr_ver}"
+
+    raw_scoring = threshold_metadata.get("scoring_config", {})
+    scoring_fingerprint = {
+        "backbone": raw_scoring.get("backbone", backbone_meta),
+        "distance_metric": raw_scoring.get("distance_metric"),
+        "image_score_aggregation": raw_scoring.get("image_score_aggregation"),
+        "heatmap_upsampling": raw_scoring.get("heatmap_upsampling"),
+    }
+    raw_cal = threshold_metadata.get("calibration", {})
+    cal_ids = raw_cal.get("sample_ids")
+    normalized_cal_ids = sorted(str(x) for x in cal_ids) if isinstance(cal_ids, list) else None
+
+    fingerprint_payload = {
+        "bank_sha256": full_bank_sha,
+        "bank_backbone": backbone_meta,
+        "threshold_schema_version": thr_ver,
+        "threshold": _normalize_number(threshold_metadata.get("threshold")),
+        "quantile": _normalize_number(threshold_metadata.get("quantile")),
+        "quantile_method": threshold_metadata.get("quantile_method"),
+        "comparison_rule": threshold_metadata.get("comparison_rule"),
+        "calibration_sample_ids": normalized_cal_ids,
+        "scoring_config": scoring_fingerprint,
+    }
+    cfg_digest = _canonical_json_sha256(fingerprint_payload)[:12]
+    return f"{backbone_name}-{sha_prefix}-cfg{cfg_digest}-v{thr_ver}"
 
 
 class ModelRegistry:

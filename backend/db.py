@@ -7,6 +7,7 @@ are intentionally excluded from the database in this milestone.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 from sqlalchemy import (
@@ -125,6 +126,22 @@ def get_or_create_model_run(
     )
     existing = session.execute(stmt).scalar_one_or_none()
     if existing is not None:
+        mismatches: list[str] = []
+        if not math.isclose(float(existing.threshold), float(threshold), rel_tol=0.0, abs_tol=1e-12):
+            mismatches.append(f"threshold {existing.threshold!r} != {float(threshold)!r}")
+        if existing.comparison_rule != comparison_rule:
+            mismatches.append(f"comparison_rule {existing.comparison_rule!r} != {comparison_rule!r}")
+        if existing.bank_sha256 != bank_sha256:
+            mismatches.append(f"bank_sha256 {existing.bank_sha256!r} != {bank_sha256!r}")
+        if existing.backbone_name != backbone_name:
+            mismatches.append(f"backbone_name {existing.backbone_name!r} != {backbone_name!r}")
+        if existing.backbone_weights != backbone_weights:
+            mismatches.append(f"backbone_weights {existing.backbone_weights!r} != {backbone_weights!r}")
+        if mismatches:
+            raise ValueError(
+                f"Existing model_runs entry for ({model_version!r}, {category!r}) conflicts with "
+                f"requested config: {'; '.join(mismatches)}."
+            )
         return existing
 
     run = ModelRun(
