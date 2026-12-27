@@ -24,11 +24,29 @@
     - Built strictly from `fit` split only (`167` normal images, `28×28` grid = `784` patches/image, `130,928` total patches; zero overlap with `calibration`/`test`)
     - Subsampled bank saved outside Git to `artifacts/memory_banks/bottle/` (ignored by `.gitignore`): `shape=(13093, 384)`, `float32`, `memory_bank.npy` = `20,110,976` bytes (~`19.18 MiB`, raw array `20,110,848` bytes), `metadata.json` = `7,443` bytes, elapsed `41.14s` (including one-time weight download)
     - Verified `load_memory_bank` round-trip, SHA-256 (`2befeab0e335e7cc94eb873d6700ff824f1f8699f2abbb895e52d4ee177e43a0`), finite values (`[0.0, 2.2595]`, mean L2 norm `4.2518`), and exact `fit`-only sample IDs
-- [ ] **M2B — Scoring, Threshold Calibration & Official Test Evaluation (CLI)**
-  - Exact nearest-neighbor scoring & heatmap generation
-  - Threshold calibration on held-out normal (`calibration`) images
-  - Final evaluation on official `test/` split (image & pixel AUROC)
-  - Note: install `scikit-learn` / `scipy` when starting M2B
+- [x] **M2B — Exact Nearest-Neighbor Scoring & Heatmap Generation**
+  - Implemented `ml/scoring.py` reusing `load_memory_bank`, `preprocess_images`, and `ResNet18FeatureExtractor`
+  - Chunked exact Euclidean NN distance computation (`torch.cdist` with `compute_mode="donot_use_mm_for_euclid_dist"`, avoiding quadratic-expansion cancellation); default chunk buffer `256×4096` float32 (**4 MiB**)
+  - Returns `patch_scores` (`(H_p, W_p)`), `image_score` (max patch distance), and bilinearly upsampled `heatmap` (`align_corners=False`, original `(H, W)` dimensions)
+  - Strict model-to-bank metadata compatibility validation (`weights`, `layers`, `image_size`, `pool_kernel_size`, `resize_mode`, `align_mode`, `align_target`, `embedding_dim`, `normalization`)
+  - Focused tests in `tests/test_scoring.py` (known exact distances, chunked vs unchunked agreement, output shapes, invalid inputs, heatmap alignment, compatibility rejection) — `pytest -v`: **39 passed in 6.21s**
+  - Official `test/` images not processed yet
+- [x] **M2C — Normal-Only Threshold Calibration (CLI)**
+  - Implemented `ml/calibration.py` reusing `AnomalyScorer.from_bank_dir` and saved `bottle` memory bank (`load_memory_bank`)
+  - Strictly validates calibration-only normal records (`split == "calibration"`, `label == 0`, no masks, zero overlap with `fit`/`test` and bank `fit` IDs)
+  - Configurable quantile threshold (default `q=0.99`, `method="linear"` / Hyndman & Fan Type 7), flag rule `image_score > threshold` (`score_gt_threshold`)
+  - Saves versioned `threshold.json` (schema v1) with bank SHA-256/shape/dtype, category, quantile/method, calibration count & IDs, threshold, and full scoring config; rejects incompatible banks/configs
+  - Synthetic tests in `tests/test_calibration.py` — `pytest -v`: **42 passed in 6.10s**
+  - Real-dataset calibration (2026-12-27, `bottle` `calibration` split only, 42 images, zero `test/` images touched):
+    - Saved to `artifacts/thresholds/bottle/threshold.json` (`8,702` bytes, ignored by `.gitignore`)
+    - `threshold = 1.595413` (`q=0.99`, `linear`), `min=1.133335`, `p50=1.292403`, `p90=1.513492`, `p95=1.577009`, `max=1.603824`, `mean=1.321495`, `std=0.127910`, `1/42` flagged (`> threshold`), elapsed `99.9s`
+- [x] **M2D-1 — Mean-Image Baseline & Evaluation Framework**
+  - Implemented `ml/baseline.py` (normal-only `fit` mean RGB template, mean-channel absolute pixel difference scoring with `max` image aggregation and bilinear `align_corners=False` upsampling, normal-only `calibration` threshold, SHA-256 verified save/load)
+  - Implemented `ml/evaluation.py` (pure-NumPy tie-safe image AUROC, average precision, precision/recall/F1, FPR, aligned pixel-level AUROC, missing-class `None` handling, schema v1 `evaluation.json` + `predictions.json` persistence under gitignored `artifacts/evaluations/`)
+  - Added synthetic tests (`tests/test_baseline.py`, `tests/test_evaluation.py`) — `pytest -v`: **47 passed in 6.10s**
+  - Existing ResNet-18 detector and calibrated threshold unchanged; official `test/` images not processed yet
+- [ ] **M2D-2 — Final Evaluation on Official Test Split**
+  - Run mean-image baseline and frozen ResNet-18 detector once on official `test/` split and save artifacts under `artifacts/evaluations/`
 - [ ] **M3 — FastAPI Backend & PostgreSQL**
 - [ ] **M4 — React + TypeScript Inspection Workbench**
 - [ ] **M5 — History, Runs & Threshold Tuning UI**
