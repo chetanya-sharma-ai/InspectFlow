@@ -1,0 +1,73 @@
+# InspectFlow
+
+Local MVP visual anomaly inspection workbench built around normal-only patch embeddings, deterministic random memory-bank sampling, and exact nearest-neighbor scoring.
+
+> **Current status:** Milestone 1 (project scaffold, environment, dataset loader, manifest, and tests). The ML model, API, database, and frontend are not implemented yet.
+
+## Approved Design Constraints
+
+- First category: **MVTec AD `bottle`**
+- Split discipline: normal `train/good` images are split deterministically into disjoint **`fit`** and **`calibration`** sets
+- Strict evaluation isolation: official **`test/`** images are reserved exclusively for final evaluation
+- Planned backbone (M2): frozen **ResNet-18** (`layer2` + `layer3` features)
+- Planned scoring (M2): deterministic random bank sampling + exact nearest-neighbor scoring
+- Planned threshold (M2/M3): calibrated on held-out normal (`calibration`) images
+- Separation: offline ML (`ml/`) stays independent from future online inference (`backend/`) and UI (`frontend/`)
+- Git hygiene: datasets (`data/`) and generated artifacts (`artifacts/`) are ignored by Git
+
+## Local Setup (Windows PowerShell)
+
+1. Create and activate a Python 3.12 virtual environment (recommended for PyTorch compatibility):
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+2. Install the package and M1 dev dependencies:
+
+```powershell
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+*(Later in M2, ML dependencies will be installed with `pip install -e ".[ml,dev]"`.)*
+
+## Manual Dataset Placement
+
+InspectFlow does **not** download datasets automatically. Download the MVTec AD `bottle` category manually from the official MVTec AD source and extract it to:
+
+```text
+data/mvtec_ad/bottle/
+├── train/good/*.png
+├── test/good/*.png
+├── test/<defect_type>/*.png
+└── ground_truth/<defect_type>/*_mask.png
+```
+
+## Generate the Dataset Manifest
+
+Once the dataset is in place, create the deterministic manifest (defaults: `category=bottle`, `calibration_fraction=0.2`, `seed=42`):
+
+```powershell
+python -m ml.manifest `
+  --dataset-root data/mvtec_ad `
+  --category bottle `
+  --calibration-fraction 0.2 `
+  --seed 42 `
+  --output artifacts/manifests/bottle_manifest.json
+```
+
+The manifest stores POSIX relative paths, split configuration, summary counts, and enforces normal-only `fit` / `calibration` invariants.
+
+## Run Tests
+
+Tests use synthetic generated PNG fixtures under temporary directories and do not require downloading MVTec AD:
+
+```powershell
+pytest
+```
+
+## OneDrive Note
+
+This workspace lives under `OneDrive`. Keep `.venv/`, `data/`, and `artifacts/` excluded from Git (already configured in `.gitignore`), and consider storing large datasets outside synced folders if sync slows down disk I/O (you can pass any external path via `--dataset-root`).

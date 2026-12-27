@@ -1,0 +1,39 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Datasets and generated artifacts (never commit)
+data/*
+!data/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Future frontend / backend build outputs
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
