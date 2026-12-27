@@ -89,17 +89,23 @@
   - `npm.cmd run test`: **4 files, 14 passed in 2.77s**
   - `npm.cmd run build` (`tsc --noEmit && vite build`): **passed in 603ms** (`dist/assets/index-*.js` 240.19 kB, CSS 12.24 kB)
   - Frozen ML models, thresholds, backend API, and official `test/` evaluation untouched
-- [ ] **M5A — Docker Compose & PostgreSQL Verification (Config Complete; Live PG Blocked)**
-  - **Environment check:** `docker`, `psql`, `pg_isready`, `postgres`, and PostgreSQL/Docker Windows services are **not installed** locally (`C:\Program Files\Docker` and `C:\Program Files\PostgreSQL` absent; port `5432` not listening)
-  - Added `docker-compose.yml` (`postgres:16-alpine`, env-driven `POSTGRES_*` placeholders, loopback `127.0.0.1` binding, named volume, `pg_isready` healthcheck; no real credentials)
+- [x] **M5A — Docker Compose & PostgreSQL Verification**
+  - Added `docker-compose.yml` (`postgres:16-alpine`, env-driven `POSTGRES_*` placeholders, loopback `127.0.0.1` binding, named volume `inspectflow_postgres_data`, `pg_isready` healthcheck; no real credentials)
   - Updated `.env.example` with `POSTGRES_*` and `TEST_POSTGRES_URL` placeholders and documented Windows setup/migration/test commands in `README.md`
   - Added opt-in `tests/test_postgres_integration.py` (skipped unless `TEST_POSTGRES_URL` is set) covering Alembic `downgrade base`/`upgrade head`, persistence, retrieval, pagination, and `model_runs` reuse against a dedicated PostgreSQL test database
   - Existing SQLite tests remain intact and passing
-  - **Live PostgreSQL status:** **NOT verified** (blocked by missing local Docker / PostgreSQL)
-  - `.\.venv\Scripts\pytest.exe -v`: **54 passed, 1 skipped, 4 warnings in 12.54s**
+  - **Live PostgreSQL verified:** **1 test passed** against the dedicated local PostgreSQL test database via Docker Compose
+  - Local Python suite without `TEST_POSTGRES_URL`: `.\.venv\Scripts\pytest.exe -v` — **54 passed, 1 skipped, 4 warnings in 12.54s**
   - `frontend` `npm.cmd run test`: **4 files, 14 passed in 3.62s**; `npm.cmd run build`: **passed in 596ms**
   - Frozen ML models, calibrated thresholds, and official `test/` evaluation untouched
-- [ ] **M5B — Runs & Threshold Tuning UI**
+- [x] **M5B — Containerize Complete Local Application (Docker Compose)**
+  - Added `.dockerignore`, `frontend/.dockerignore`, `backend/Dockerfile` (`python:3.12-slim`, CPU-only `torch`/`torchvision`, non-root `appuser`, `/health` check), `frontend/Dockerfile` (`node:22-alpine` build → `nginx:1.27-alpine` runtime), and `frontend/nginx.conf` (`/api/` → `http://backend:8000/` with `25m` upload limit and SPA fallback)
+  - Extended `docker-compose.yml` preserving `postgres` and `inspectflow_postgres_data`; added `backend` (connects via `postgres` service hostname, mounts `artifacts/memory_banks` and `artifacts/thresholds` read-only, persists torch weights in `inspectflow_torch_cache`) and `frontend` (`http://localhost:5173`)
+  - Documented required artifact paths, migration command, startup commands, and local URLs in `README.md`
+  - Built images cleanly (`inspectflow-frontend` in `29s`, `inspectflow-backend` in `3m 31s`); `docker compose up -d` brought all 3 services healthy (`postgres`, `backend`, `frontend`)
+  - Ran `docker compose exec -T backend alembic upgrade head` → `0001_initial_schema (head)`
+  - End-to-end smoke test through `http://127.0.0.1:5173` passed: `/` `200`, `/api/health` `ok` (`bottle` loaded, `database_configured=true`), `/api/models` `ready`, `POST /api/inspections` using normal `fit` image `bottle/train/good/000.png` (`score=1.2021`, `threshold=1.5954`, `flagged=false`, `900×900` PNG heatmap, `inspection_id=1`), `GET /api/inspections` (`total=1`), and `GET /api/inspections/1` matched
+  - Verified `/app/data` absent in backend container and both artifact mounts are read-only; frozen models, thresholds, and official `test/` evaluation untouched
 - [ ] **M6 — Smoke Tests, Polish & Final Documentation**
 
 ## Approved Technical Decisions

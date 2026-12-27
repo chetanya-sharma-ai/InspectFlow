@@ -105,6 +105,48 @@ pytest tests/test_postgres_integration.py -v
 
 If Docker is not yet installed on Windows, install Docker Desktop (e.g. `winget install Docker.DockerDesktop`) or native PostgreSQL 16 (`winget install PostgreSQL.PostgreSQL.16`), restart your shell, and re-run the commands above.
 
+### Run Full Local Stack with Docker Compose
+
+Required host model artifacts (mounted **read-only** into the backend container; MVTec datasets are never copied into images):
+
+```text
+artifacts/
+├── memory_banks/bottle/
+│   ├── memory_bank.npy
+│   └── metadata.json
+└── thresholds/bottle/
+    └── threshold.json
+```
+
+1. Ensure `.env` exists (copied from `.env.example`, gitignored) with local-only PostgreSQL settings.
+2. Build and start PostgreSQL, FastAPI backend (CPU-only PyTorch), and React frontend:
+
+```powershell
+docker compose up -d --build
+```
+
+3. Run Alembic migrations from the backend container (uses the `postgres` service hostname automatically):
+
+```powershell
+docker compose exec backend alembic upgrade head
+```
+
+4. Open the application:
+   - Frontend UI (proxying `/api/*` → `http://backend:8000/`): `http://localhost:5173`
+   - Backend API / OpenAPI docs: `http://127.0.0.1:8000/docs`
+
+5. Check status or stop containers (preserves the `inspectflow_postgres_data` volume):
+
+```powershell
+docker compose ps
+docker compose down
+```
+
+*(Never pass `-v` to `docker compose down` unless you intentionally want to delete the PostgreSQL volume.)*
+
+### Run Locally Without Docker (Dev Servers)
+
+1. Start the FastAPI inference backend (from the repo root, with `.venv` active): `uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload` (optionally set `DATABASE_URL`).
 2. In a second PowerShell terminal, install frontend dependencies (first time only) and start the Vite dev server (proxies `/api/*` to `http://127.0.0.1:8000`):
 
 ```powershell

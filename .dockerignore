@@ -1,0 +1,30 @@
+# Version control & local secrets
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Python environments & caches
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Node / frontend (built separately with frontend/.dockerignore)
+frontend
+node_modules
+
+# Datasets & artifacts (never bake into images; artifacts are bind-mounted read-only)
+data
+artifacts
+
+# Tests & docs not required at runtime
+tests
+PROGRESS.md
+docker-compose.yml

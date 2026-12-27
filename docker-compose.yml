@@ -17,5 +17,43 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: inspectflow-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-inspectflow}:${POSTGRES_PASSWORD:-change_me_local_only}@postgres:5432/${POSTGRES_DB:-inspectflow}
+      INSPECTFLOW_ARTIFACTS_ROOT: /app/artifacts
+      INSPECTFLOW_CATEGORIES: ${INSPECTFLOW_CATEGORIES:-bottle}
+      INSPECTFLOW_DEVICE: cpu
+      INSPECTFLOW_MAX_UPLOAD_BYTES: ${INSPECTFLOW_MAX_UPLOAD_BYTES:-20971520}
+      INSPECTFLOW_PRELOAD_MODELS: ${INSPECTFLOW_PRELOAD_MODELS:-1}
+      TORCH_HOME: /app/.cache/torch
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      # Read-only model artifacts; MVTec datasets are never copied or mounted into images.
+      - ./artifacts/memory_banks:/app/artifacts/memory_banks:ro
+      - ./artifacts/thresholds:/app/artifacts/thresholds:ro
+      - inspectflow_torch_cache:/app/.cache/torch
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: inspectflow-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+
 volumes:
   inspectflow_postgres_data:
+  inspectflow_torch_cache:
