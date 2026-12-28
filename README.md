@@ -4,6 +4,10 @@ Local visual anomaly inspection workbench built around normal-only patch embeddi
 
 > **Status:** Complete local MVP (Milestones M1–M6) evaluated once on MVTec AD **`bottle`**. Offline ML artifacts are kept strictly separate from online inference and excluded from Git.
 
+## Demo Video
+
+[![Watch the InspectFlow demo](https://img.youtube.com/vi/bvrErTxDCq0/hqdefault.jpg)](https://www.youtube.com/watch?v=bvrErTxDCq0)
+
 ## Problem & Solution
 
 **Problem:** In manufacturing visual inspection, defective examples are rare, diverse, and expensive to collect or label. Standard supervised classifiers struggle when new defect modes appear, and naive pixel-difference baselines miss subtle structural defects.
@@ -205,6 +209,3 @@ npm.cmd run dev
 | Frontend build (`tsc` + Vite) | `cd frontend; npm.cmd run build` | **Passed** (`dist/` production bundle) |
 | Docker Compose E2E smoke | `http://127.0.0.1:5173` (`/`, `/api/health`, `/api/models`, `POST /api/inspections`, `GET /api/inspections`) | **Passed** (all 3 containers healthy, read-only artifact mounts confirmed) |
 
-## Portfolio Materials
-
-See [PORTFOLIO.md](PORTFOLIO.md) for the 90-second demo video storyboard, screenshot guide (with licensing notes), resume bullets, and LinkedIn launch post draft.
