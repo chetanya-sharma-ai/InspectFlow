@@ -8,6 +8,18 @@ Local visual anomaly inspection workbench built around normal-only patch embeddi
 
 [![Watch the InspectFlow demo](https://img.youtube.com/vi/bvrErTxDCq0/hqdefault.jpg)](https://www.youtube.com/watch?v=bvrErTxDCq0)
 
+
+### 2. AI-Generated Cinematic Project Explainer
+
+A professionally edited, AI-generated cinematic presentation showcasing InspectFlow, its computer vision approach, machine learning architecture, anomaly detection workflow, and technical capabilities.
+
+[![InspectFlow – AI-Generated Cinematic Explainer](https://img.youtube.com/vi/8GDedSKUChg/maxresdefault.jpg)](https://www.youtube.com/watch?v=8GDedSKUChg)
+
+**▶ [Watch the AI-Generated Project Explainer on YouTube](https://youtu.be/8GDedSKUChg)**
+
+*This AI-generated video provides a cinematic visual overview of the project. Refer to the original developer demonstration and repository documentation for implementation details and actual functionality.*
+
+
 ## Problem & Solution
 
 **Problem:** In manufacturing visual inspection, defective examples are rare, diverse, and expensive to collect or label. Standard supervised classifiers struggle when new defect modes appear, and naive pixel-difference baselines miss subtle structural defects.
